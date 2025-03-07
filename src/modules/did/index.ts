@@ -1,11 +1,11 @@
-import * as peaqDidProto from 'peaq-did-proto-js';
-import { ApiPromise } from '@polkadot/api';
-import { decodeAddress } from '@polkadot/util-crypto';
-import { u8aToHex } from '@polkadot/util';
-import type { CodecHash } from '@polkadot/types/interfaces/runtime/types';
-import type { ISubmittableResult } from '@polkadot/types/types';
+import * as peaqDidProto from "peaq-did-proto-js";
+import { ApiPromise } from "@polkadot/api";
+import { decodeAddress } from "@polkadot/util-crypto";
+import { u8aToHex } from "@polkadot/util";
+import type { CodecHash } from "@polkadot/types/interfaces/runtime/types";
+import type { ISubmittableResult } from "@polkadot/types/types";
 
-import { createStorageKeys } from '../../utils';
+import { createStorageKeys } from "../../utils";
 import {
   CreateDidError,
   NameError,
@@ -16,10 +16,10 @@ import {
   RemoveDidError,
   DidNotFoundError,
   NoCustomFieldsError,
-} from '../../utils/errors';
-import type { Address, ReadDidResponse, SDKMetadata } from '../../types';
-import { CreateStorageKeysEnum, DidDocument } from '../../types';
-import { Base } from '../base';
+} from "../../utils/errors";
+import type { Address, ReadDidResponse, SDKMetadata } from "../../types";
+import { CreateStorageKeysEnum, DidDocument } from "../../types";
+import { Base } from "../base";
 
 export interface CustomDocumentFields {
   prefix?: string;
@@ -140,8 +140,8 @@ export class Did extends Base {
     options: GenerateDidOptions
   ): Promise<GenerateDidResult> {
     try {
-      const { address = '', customDocumentFields } = options;
-      if (address !== '') this._checkAddress(address);
+      const { address = "", customDocumentFields } = options;
+      if (address !== "") this._checkAddress(address);
 
       const accountAddress = address;
 
@@ -172,11 +172,11 @@ export class Did extends Base {
     try {
       const api = this._getApi();
 
-      const { name, address = '', seed = '', customDocumentFields } = options;
+      const { name, address = "", seed = "", customDocumentFields } = options;
 
-      if (!name) throw new NameError('Name is required when creating a DID.');
-      if (seed !== '') this._checkSeed(seed);
-      if (address !== '') this._checkAddress(address);
+      if (!name) throw new NameError("Name is required when creating a DID.");
+      if (seed !== "") this._checkSeed(seed);
+      if (address !== "") this._checkAddress(address);
 
       const keyPair = this._metadata?.pair || this._getKeyPair(seed);
       const accountAddress = address || keyPair.address;
@@ -187,7 +187,7 @@ export class Did extends Base {
         customDocumentFields,
       });
 
-      const attributeExtrinsic = api.tx?.['peaqDid']?.['addAttribute'](
+      const attributeExtrinsic = api.tx?.["peaqDid"]?.["addAttribute"](
         accountAddress,
         name,
         didDocument,
@@ -223,14 +223,14 @@ export class Did extends Base {
     try {
       const api = this._getApi();
 
-      const { name, address = '' } = options;
+      const { name, address = "" } = options;
 
-      if (!name) throw new Error('Name is required when reading a DID.');
-      if (address !== '') this._checkAddress(address);
+      if (!name) throw new Error("Name is required when reading a DID.");
+      if (address !== "") this._checkAddress(address);
 
       const accountAddress = address || this._metadata?.pair?.address;
 
-      if (!accountAddress) throw new Error('Address is required');
+      if (!accountAddress) throw new Error("Address is required");
 
       const { hashed_key } = createStorageKeys([
         {
@@ -240,17 +240,17 @@ export class Did extends Base {
         { value: name, type: CreateStorageKeysEnum.STANDARD },
       ]);
 
-      const did = (await api.query?.['peaqDid']?.['attributeStore'](
+      const did = (await api.query?.["peaqDid"]?.["attributeStore"](
         hashed_key
       )) as any;
 
       if (!did || did.isStorageFallback) return null;
 
-      const didValue = String(did.toHuman()['value']);
+      const didValue = String(did.toHuman()["value"]);
 
       return {
         ...did.toHuman(),
-        document: 'document.toObject()',
+        document: "document.toObject()",
       } as any;
     } catch (error) {
       throw new ReadDidError(`${error}`);
@@ -270,19 +270,19 @@ export class Did extends Base {
     try {
       const api = this._getApi();
 
-      const { name, address = '', seed = '', customDocumentFields } = options;
+      const { name, address = "", seed = "", customDocumentFields } = options;
 
-      if (!name) throw new NameError('Name is required when updating a DID.');
-      if (seed !== '') this._checkSeed(seed);
-      if (address !== '') this._checkAddress(address);
+      if (!name) throw new NameError("Name is required when updating a DID.");
+      if (seed !== "") this._checkSeed(seed);
+      if (address !== "") this._checkAddress(address);
 
       const keyPair = this._metadata?.pair || this._getKeyPair(seed);
       const accountAddress = address || keyPair.address;
 
-      if (!accountAddress) throw new AddressError('Address is required');
+      if (!accountAddress) throw new AddressError("Address is required");
       if (!customDocumentFields)
         throw new NoCustomFieldsError(
-          'DID Document fields must be configured before manually changing.'
+          "DID Document fields must be configured before manually changing."
         );
 
       const readDocument = await this.read({
@@ -302,7 +302,7 @@ export class Did extends Base {
         oldDocument: oldDocument,
       });
 
-      const attributeExtrinsic = api.tx?.['peaqDid']?.['updateAttribute'](
+      const attributeExtrinsic = api.tx?.["peaqDid"]?.["updateAttribute"](
         accountAddress,
         name,
         didDocument,
@@ -343,16 +343,16 @@ export class Did extends Base {
     try {
       const api = this._getApi();
 
-      const { name, address = '', seed = '' } = options;
+      const { name, address = "", seed = "" } = options;
 
-      if (!name) throw new NameError('Name is required when removing a DID.');
-      if (seed !== '') this._checkSeed(seed);
-      if (address !== '') this._checkAddress(address);
+      if (!name) throw new NameError("Name is required when removing a DID.");
+      if (seed !== "") this._checkSeed(seed);
+      if (address !== "") this._checkAddress(address);
 
       const keyPair = this._metadata?.pair || this._getKeyPair(seed);
       const accountAddress = address || this._metadata?.pair?.address;
 
-      if (!accountAddress) throw new AddressError('Address is required');
+      if (!accountAddress) throw new AddressError("Address is required");
 
       const readDocument = await this.read({
         name: name,
@@ -363,7 +363,7 @@ export class Did extends Base {
           `DID Document of name ${name} for the account address ${accountAddress} was not found.`
         );
 
-      const attributeExtrinsic = api.tx?.['peaqDid']?.['removeAttribute'](
+      const attributeExtrinsic = api.tx?.["peaqDid"]?.["removeAttribute"](
         accountAddress,
         name
       );
@@ -391,7 +391,7 @@ export class Did extends Base {
   }
 
   private _getDidId(address: Address, prefix: string): string {
-    if (prefix == '') {
+    if (prefix == "") {
       return `did:peaq:${address}`;
     }
     return `did:${prefix}:${address}`;
@@ -404,21 +404,20 @@ export class Did extends Base {
     prefix: string,
     keyCounter: number
   ) {
+    // @ts-ignore
     const verificationMethod = new peaqDidProto.VerificationMethod();
     let id = this._getDidId(didAccountAddress.toString(), prefix);
     id = `${id}#keys-${keyCounter}`;
 
     verificationMethod.setId(id);
 
-    if (verification.type == 'Ed25519VerificationKey2020') {
-      // @ts-expect-error - Type
-      verificationMethod.setType('Ed25519VerificationKey2020');
-    } else if (verification.type == 'Sr25519VerificationKey2020') {
-      // @ts-expect-error - Type
-      verificationMethod.setType('Sr25519VerificationKey2020');
+    if (verification.type == "Ed25519VerificationKey2020") {
+      verificationMethod.setType("Ed25519VerificationKey2020");
+    } else if (verification.type == "Sr25519VerificationKey2020") {
+      verificationMethod.setType("Sr25519VerificationKey2020");
     } else {
       throw new Error(
-        'Invalid type: Type must be either Ed25519VerificationKey2020 or Sr25519VerificationKey2020'
+        "Invalid type: Type must be either Ed25519VerificationKey2020 or Sr25519VerificationKey2020"
       );
     }
 
@@ -432,7 +431,7 @@ export class Did extends Base {
       // generate & set public key multibase BASED ON the didAccountAddress?? -> MAY NEED TO CHANGE TO CONTROLLER??
       const publicKey = decodeAddress(didAccountAddress, false, 42);
       const publicKeyHex = u8aToHex(publicKey);
-      const publicKeyMultibase = publicKeyHex.replace(/^0x/, '');
+      const publicKeyMultibase = publicKeyHex.replace(/^0x/, "");
       verificationMethod.setPublicKeyMultibase(publicKeyMultibase);
     }
 
@@ -441,7 +440,7 @@ export class Did extends Base {
 
   private _createSignature(signature: Signature) {
     if (
-      !['Ed25519VerificationKey2020', 'Sr25519VerificationKey2020'].includes(
+      !["Ed25519VerificationKey2020", "Sr25519VerificationKey2020"].includes(
         signature.type
       )
     ) {
@@ -449,12 +448,12 @@ export class Did extends Base {
         'Signature Type must be "Ed25519VerificationKey2020" or "Sr25519VerificationKey2020"'
       );
     }
-    if (!signature.issuer) throw new Error('Signature Issuer is required');
-    if (!signature.hash) throw new Error('Signature Hash is required');
+    if (!signature.issuer) throw new Error("Signature Issuer is required");
+    if (!signature.hash) throw new Error("Signature Hash is required");
 
+    // @ts-ignore
     const signatureMethod = new peaqDidProto.Signature();
 
-    // @ts-expect-error - Type
     signatureMethod.setType(signature.type);
     signatureMethod.setIssuer(signature.issuer);
     signatureMethod.setHash(signature.hash);
@@ -463,24 +462,23 @@ export class Did extends Base {
   }
 
   private _createService(service: Service) {
-    if (!service.id) throw new Error('Service ID is required');
-    if (!service.type) throw new Error('Service type is required');
+    if (!service.id) throw new Error("Service ID is required");
+    if (!service.type) throw new Error("Service type is required");
     if (!service.serviceEndpoint && !service.data)
       throw new Error(
-        'Either service endpoint or data is required for service'
+        "Either service endpoint or data is required for service"
       );
 
+    // @ts-ignore
     const documentService = new peaqDidProto.Service();
 
     documentService.setId(service.id);
-    // @ts-expect-error - Type
+
     documentService.setType(service.type);
     if (service.serviceEndpoint) {
-      // @ts-expect-error - Type
       documentService.setServiceEndpoint(service.serviceEndpoint);
     }
     if (service.data) {
-      // @ts-expect-error - Type
       documentService.setData(service.data);
     }
     return documentService;
@@ -490,13 +488,14 @@ export class Did extends Base {
     const { didAccountAddress, didControllerAddress, customDocumentFields } =
       options;
 
+    // @ts-ignore
     let document = new peaqDidProto.Document();
 
     if (customDocumentFields?.prefix) {
       this._prefix = customDocumentFields?.prefix;
     } else {
       // default to peaq prefix after did: if user doesn't manually set
-      this._prefix = 'peaq';
+      this._prefix = "peaq";
     }
 
     // set id
@@ -519,7 +518,6 @@ export class Did extends Base {
           this._createVerificationMethod(
             verification,
             didAccountAddress.toString(),
-            // @ts-expect-error - Type
             document.getController(),
             this._prefix as string,
             keyCounter
@@ -547,7 +545,7 @@ export class Did extends Base {
     const hexString = u8aToHex(bytes);
 
     // remove '0x' prefix if present
-    const hash = hexString.startsWith('0x') ? hexString.slice(2) : hexString;
+    const hash = hexString.startsWith("0x") ? hexString.slice(2) : hexString;
     return hash;
   }
 
@@ -559,10 +557,11 @@ export class Did extends Base {
       oldDocument,
     } = options;
 
+    // @ts-ignore
     let newDocument = new peaqDidProto.Document();
 
     const oldId = oldDocument.id;
-    const idParts = oldId.split(':');
+    const idParts = oldId.split(":");
 
     // if there is a prefix change id to include that prefix
     if (customDocumentFields?.prefix) {
@@ -582,7 +581,7 @@ export class Did extends Base {
       newDocument = this._setController(customDocumentFields, newDocument);
     } else {
       const oldController = oldDocument.controller;
-      const controllerParts = oldController.split(':');
+      const controllerParts = oldController.split(":");
       // if the prefix has been changed update the controller to reflect it
       if (this._prefix !== controllerParts[1]) {
         newDocument.setController(`did:${this._prefix}:${controllerParts[2]}`);
@@ -598,7 +597,7 @@ export class Did extends Base {
           this._createVerificationMethod(
             verification,
             didAccountAddress.toString(),
-            // @ts-expect-error - Type
+
             newDocument.getController(),
             this._prefix as string,
             keyCounter
@@ -626,12 +625,13 @@ export class Did extends Base {
     const hexString = u8aToHex(bytes);
 
     // remove '0x' prefix if present
-    const hash = hexString.startsWith('0x') ? hexString.slice(2) : hexString;
+    const hash = hexString.startsWith("0x") ? hexString.slice(2) : hexString;
     return hash;
   }
 
   private _setController(
     customDocumentFields: UpdateDocumentFields,
+    // @ts-ignore
     newDocument: peaqDidProto.Document
   ) {
     const controllerHold = customDocumentFields?.controller;
@@ -644,7 +644,7 @@ export class Did extends Base {
       !regexETH.test(controller as string)
     ) {
       throw new Error(
-        'Incorrect controller format. Make sure to set prefix and controller in customDocumentFields. Controller must either be a SS58 or Ethereum Address'
+        "Incorrect controller format. Make sure to set prefix and controller in customDocumentFields. Controller must either be a SS58 or Ethereum Address"
       );
     }
     newDocument.setController(controller);
@@ -657,13 +657,13 @@ export class Did extends Base {
     // Check if the length is either 12 or 24
     if (words.length !== 12 && words.length !== 24) {
       throw new SeedError(
-        'Invalid seed phrase length: Seed phrase must be either 12 or 24 words long.'
+        "Invalid seed phrase length: Seed phrase must be either 12 or 24 words long."
       );
     }
   }
 
   private _checkAddress(accountAddress: Address) {
-    if (!accountAddress) throw new AddressError('Address is required');
+    if (!accountAddress) throw new AddressError("Address is required");
     const regexSS58 = /^[1-9A-HJ-NP-Za-km-z]{48}$/; // regex for ss58
     const regexETH = /^0x[a-fA-F0-9]{40}$/; // regex for Ethereum
     if (
